@@ -1,0 +1,10 @@
+.cache
+.env
+.env.*
+!.env.example
+node_modules
+vendor
+.nuxt
+.output
+*.log
+.pnpm-store

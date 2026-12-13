@@ -1,0 +1,5 @@
+# Nuxt
+Gunakan Nuxt 4 app/, Vue Composition API, script setup TypeScript strict, pnpm, format dua spasi. Pisahkan komponen, composable API dan halaman. Pakai URL relatif /api/v1 melalui proxy dev ke 127.0.0.1:8000. Jangan teruskan cookie di jalur anonim. Jangan simpan formulir sensitif di Pinia persisten. Sediakan fokus keyboard, error terbaca, loading dan tampilan offline.
+Baca assets/Panduan.md dari root. Salin logo.png dan pose Naru yang diperlukan ke public. Portal publik mengikuti Modern Playful V2 di assets/design-reference/landing-v2/NARA-B.html dan kedua PNG. Gunakan Nunito Variable lokal, token di app/assets/main.css dan aset asli. Pelaporan bawaan nonaktif. Izin pengiriman selalu ditentukan backend. Tagline portal “Berani Bercerita, Bersama Kita Jaga.” Gunakan logo ringkas agar slogan lama tidak tampil ganda. Jalankan pnpm typecheck dan pnpm build.
+
+Gunakan AppFormField, token app/assets/forms.css dan skema Zod app/lib/validation.ts untuk formulir baru. Jangan trim kata sandi atau mengubah nomor siswa menjadi angka. Rute /dev/components khusus development. Verifikasi pnpm test:showcase saat server lokal aktif dan pnpm test sesudah build.
