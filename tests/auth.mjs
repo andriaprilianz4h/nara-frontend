@@ -1,4 +1,4 @@
-import test from 'node:test'
+﻿import test from 'node:test'
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
 import { spawn } from 'node:child_process'
@@ -48,6 +48,10 @@ test('Login Sanctum, beranda, pemulihan sesi, RBAC, kata sandi dan logout', asyn
       if (path.endsWith('/health')) return route.fulfill({ json: { data: { status: 'ok' } } })
       if (path.endsWith('/me/permissions')) return route.fulfill({ json: { data: permissions } })
       if (path.endsWith('/me/navigation')) return route.fulfill({ json: { data: [] } })
+      if (path.endsWith('/dashboards/student')) return route.fulfill({ json: { data: {
+        profile: { public_id: profile.public_id, full_name: profile.display_name },
+        stories: 0, confidential_reports: 0, pending_consultations: 0
+      } } })
       if (path.startsWith('/_nuxt/')) return route.continue()
       calls.push({ path, method: request.method(), cookie: await request.headerValue('cookie'), csrf: await request.headerValue('x-xsrf-token'), body: request.postData() })
       if (path.endsWith('/me')) {
@@ -91,7 +95,7 @@ test('Login Sanctum, beranda, pemulihan sesi, RBAC, kata sandi dan logout', asyn
     await page.getByLabel('Username atau NIS').fill(' 00012 ')
     await page.getByRole('textbox', { name: 'Kata sandi' }).fill(' pass ')
     await page.getByRole('button', { name: 'Masuk', exact: true }).click()
-    await page.getByRole('heading', { name: 'Dashboard' }).waitFor()
+    await page.getByRole('heading', { name: 'Hai, Siswa!' }).waitFor()
     assert.match(page.url(), /\/dashboard$/)
     assert.ok(calls.some(call => call.path.endsWith('/auth/login') && call.body?.includes('"username":"00012"')))
     assert.ok(calls.some(call => call.path.endsWith('/me')))
@@ -126,7 +130,7 @@ test('Login Sanctum, beranda, pemulihan sesi, RBAC, kata sandi dan logout', asyn
     await page.getByRole('dialog').waitFor()
     await page.keyboard.press('Escape')
     await dashboardLink.click()
-    await page.getByRole('heading', { name: 'Dashboard' }).waitFor()
+    await page.getByRole('heading', { name: 'Hai, Siswa!' }).waitFor()
 
     const tab = await context.newPage()
     let resolveProfile
@@ -176,10 +180,10 @@ test('Login Sanctum, beranda, pemulihan sesi, RBAC, kata sandi dan logout', asyn
     await page.getByLabel('Username atau NIS').fill('00012')
     await page.getByRole('textbox', { name: 'Kata sandi' }).fill(' pass ')
     await page.getByRole('button', { name: 'Masuk', exact: true }).click()
-    await page.getByRole('heading', { name: 'Dashboard' }).waitFor()
+    await page.getByRole('heading', { name: 'Hai, Siswa!' }).waitFor()
     await page.reload()
     await page.waitForLoadState('networkidle')
-    await page.getByRole('heading', { name: 'Dashboard' }).waitFor()
+    await page.getByRole('heading', { name: 'Hai, Siswa!' }).waitFor()
     await page.goto(base + '/akun')
     await page.getByRole('heading', { name: 'Pengaturan akun' }).waitFor()
     await page.locator('#account-current_password').fill('old pass')

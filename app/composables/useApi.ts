@@ -48,6 +48,7 @@ export function useApi() {
     },
     permissions: () => sessionRequest<{ data: unknown }>('/me/permissions'),
     navigation: () => sessionRequest<{ data: unknown }>('/me/navigation'),
+    studentDashboard: () => sessionRequest<{ data: unknown }>('/dashboards/student'),
     async login(username: string, password: string) {
       return await apiRequest<{ data: AccountProfile }>('/auth/login', 'POST', { username, password })
     },
@@ -74,11 +75,19 @@ export function useApi() {
         || typeof data.display_name !== 'string' || !Array.isArray(data.roles)
         || !data.roles.length || !data.roles.every(role => typeof role === 'string')
         || typeof data.school?.public_id !== 'string' || !data.school.public_id
-        || typeof data.school?.public_id !== 'string' || typeof data.school.code !== 'string'
-        || typeof data.school.name !== 'string' || !data.school.name) {
+        || typeof data.school.code !== 'string' || typeof data.school.name !== 'string' || !data.school.name) {
         throw new Error('Sesi tidak dapat diperiksa')
       }
       return data
+    },
+    async topics() {
+      return await sessionRequest<{ data: Array<{ public_id: string, code: string, label: string }> }>('/counseling/topics')
+    },
+    async stories() {
+      return await sessionRequest<{ data: Array<{ public_id: string, topic: string, body: string, created_at: string }> }>('/me/stories')
+    },
+    async createStory(body: { topic: string, body: string }) {
+      return await sessionRequest<{ data: { public_id: string, topic: string } }>('/stories', 'POST', body)
     }
   }
 }

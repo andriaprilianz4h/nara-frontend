@@ -1,44 +1,36 @@
 import { z } from 'zod'
 
-type Menu = {
+export interface NavigationItem {
   public_id: string
+  code: string
   label: string
-  icon: string
+  icon: string | null
   route_name: string | null
-  children: Menu[]
+  sort_order: number
+  children: NavigationItem[]
 }
 
-const menu: z.ZodType<Menu> = z.lazy(() => z.object({
+const item: z.ZodType<NavigationItem> = z.lazy(() => z.object({
   public_id: z.string().min(1),
+  code: z.string().min(1),
   label: z.string().min(1),
-  icon: z.string(),
+  icon: z.string().nullable(),
   route_name: z.string().nullable(),
-  children: z.array(menu)
+  sort_order: z.number().finite(),
+  children: z.array(item)
 }))
 
-const routes = new Map([
-  ['dashboard', { name: 'dashboard', permission: 'dashboard.view' }],
-  ['account', { name: 'akun', permission: 'account.self' }]
-])
-
-export type DashboardLink = {
-  id: string
-  label: string
-  icon: string
-  route?: string
-  children: DashboardLink[]
+export function parseNavigation(data: unknown): NavigationItem[] {
+  function sort(items: NavigationItem[]): NavigationItem[] {
+    return items.sort((a, b) => a.sort_order - b.sort_order || a.code.localeCompare(b.code))
+      .map(entry => ({ ...entry, children: sort(entry.children) }))
+      .filter(entry => entry.route_name !== null || entry.children.length > 0)
+  }
+  return sort(z.array(item).parse(data))
 }
 
-export function dashboardNavigation(rawPermissions: unknown, rawMenu: unknown, hasRoute: (name: string) => boolean) {
-  const permissions = new Set(z.array(z.string()).parse(rawPermissions))
-  function map(items: Menu[]): DashboardLink[] {
-    return items.flatMap(item => {
-      const destination = item.route_name ? routes.get(item.route_name) : undefined
-      const route = destination && permissions.has(destination.permission) && hasRoute(destination.name)
-        ? destination.name : undefined
-      const children = map(item.children)
-      return route || children.length ? [{ id: item.public_id, label: item.label, icon: item.icon, route, children }] : []
-    })
-  }
-  return { permissions, links: map(z.array(menu).parse(rawMenu)) }
+export function navigationRoute(name: string | null, hasRoute: (name: string) => boolean) {
+  if (!name || !/^[a-z][a-z0-9-]*$/.test(name)) return undefined
+  const resolved = name === 'account' ? 'akun' : name
+  return hasRoute(resolved) ? resolved : undefined
 }

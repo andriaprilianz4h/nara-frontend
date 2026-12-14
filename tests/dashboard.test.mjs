@@ -1,22 +1,29 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dashboardNavigation } from '../app/lib/dashboardNavigation.ts'
+import { parseNavigation, navigationRoute } from '../app/lib/dashboardNavigation.ts'
 
-const node = (name, route_name, children = []) => ({
-  public_id: name, label: name, icon: 'Folder', route_name, children
+const node = (name, route_name, sort_order, children = []) => ({
+  public_id: name, code: name, label: name, icon: null, route_name, sort_order, children
 })
 
-test('Navigasi hanya menampilkan rute Nuxt yang tersedia dan diizinkan', () => {
-  const menu = [
-    node('Beranda', 'dashboard'),
-    node('Grup kosong', null, [node('Belum tersedia', 'my-reports')]),
-    node('Pengaturan', null, [node('Akun', 'account')]),
-    node('URL asing', '//example.invalid')
-  ]
-  const { links } = dashboardNavigation(['account.self'], menu, name => name === 'akun')
-  assert.deepEqual(links.map(link => link.label), ['Pengaturan'])
-  assert.equal(links[0].children[0].route, 'akun')
-  assert.deepEqual(dashboardNavigation(['account.self'], menu, () => false).links, [])
-  assert.deepEqual(dashboardNavigation([], menu, () => true).links, [])
-  assert.throws(() => dashboardNavigation(['account.self'], [{ label: 'Rusak' }], () => true))
+test('Navigasi mengurutkan setiap tingkat dan mempertahankan tujuan yang belum tersedia', () => {
+  const items = parseNavigation([
+    node('Akun', 'account', 70),
+    node('Ruangku', null, 40, [node('Cerita', 'my-stories', 2), node('Laporan', 'my-reports', 1)]),
+    node('Dashboard', 'dashboard', 10)
+  ])
+  assert.deepEqual(items.map(item => item.label), ['Dashboard', 'Ruangku', 'Akun'])
+  assert.deepEqual(items[1].children.map(item => item.label), ['Laporan', 'Cerita'])
+  assert.equal(items[1].icon, null)
+  assert.throws(() => parseNavigation([{ label: 'Rusak' }]))
+})
+
+test('Tujuan API dipetakan ke named route yang terdaftar', () => {
+  const exists = name => ['dashboard', 'akun', 'halaman-baru'].includes(name)
+  assert.equal(navigationRoute('dashboard', exists), 'dashboard')
+  assert.equal(navigationRoute('account', exists), 'akun')
+  assert.equal(navigationRoute('halaman-baru', exists), 'halaman-baru')
+  for (const value of [null, 'my-reports', '//example.invalid', '/dashboard']) {
+    assert.equal(navigationRoute(value, exists), undefined)
+  }
 })
