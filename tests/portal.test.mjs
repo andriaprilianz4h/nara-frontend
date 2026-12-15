@@ -276,6 +276,26 @@ test('Portal NARA dengan API sintetis', async t => {
         }
         for (const card of await page.locator('.tile').all()) {
           await card.click()
+          const storyDialog = page.locator('dialog.story-modal[open]')
+          if (await storyDialog.count()) {
+            assert.equal(await storyDialog.getByText('Bagaimana kamu ingin bercerita?').isVisible(), true)
+            assert.equal(await storyDialog.locator('.story-shortcuts > div').count(), 3)
+            assert.ok(await storyDialog.evaluate(el => {
+              const bounds = el.getBoundingClientRect()
+              return bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight
+            }))
+            if (width === 390) {
+              await page.setViewportSize({ width, height: 560 })
+              const scroll = storyDialog.locator('.modal-scroll')
+              assert.ok(await scroll.evaluate(el => el.scrollHeight > el.clientHeight))
+              await scroll.evaluate(el => { el.scrollTop = 120 })
+              assert.ok(await scroll.evaluate(el => el.scrollTop > 0))
+              assert.equal(await storyDialog.evaluate(el => getComputedStyle(el).overflow), 'hidden')
+              await page.screenshot({ path: 'screenshots/landing-bercerita-modal-scroll-390.png' })
+              await page.setViewportSize({ width, height: 900 })
+            }
+            if (width === 390 || width === 1440) await page.screenshot({ path: 'screenshots/landing-bercerita-modal-' + width + '.png' })
+          }
           await page.getByRole('button', { name: 'Tutup' }).click()
         }
       }

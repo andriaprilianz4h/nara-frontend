@@ -1,9 +1,10 @@
+
 <script setup lang="ts">
 const cards = [
   {
     title: 'Bercerita', detail: 'Mulai dari apa yang kamu rasakan.', tone: 'mint',
     pose: 1, to: '/bercerita', heading: 'Mulai dengan satu kalimat',
-    message: 'Kamu bisa bilang, “Aku mau cerita sesuatu, tapi aku bingung mulai dari mana.” Pilih orang yang kamu percaya dan tempat yang nyaman. Cerita online belum aktif.'
+    message: 'Tidak apa-apa kalau kamu bingung harus mulai dari mana. Naru siap mendengarkanmu.'
   },
   {
     title: 'Konsultasi BK', detail: 'Cari waktu untuk bicara dengan guru BK.', tone: 'lavender',

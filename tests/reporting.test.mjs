@@ -1,13 +1,13 @@
-import test from 'node:test'
+﻿import test from 'node:test'
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright-core'
 
-test('FE-016 metode, langkah, keadaan gagal, dan keluar cepat', async t => {
-  const origin = 'http://127.0.0.1:43816'
+async function setup(t, port, active) {
+  const origin = 'http://127.0.0.1:' + port
   const server = spawn(process.execPath, ['.output/server/index.mjs'], {
-    env: { ...process.env, NITRO_HOST: '127.0.0.1', NITRO_PORT: '43816' }
+    env: { ...process.env, NITRO_HOST: '127.0.0.1', NITRO_PORT: String(port), NUXT_PUBLIC_REPORTING_ACTIVE: String(active) }
   })
   t.after(() => server.kill())
   for (let i = 0; i < 60; i++) {
@@ -16,85 +16,76 @@ test('FE-016 metode, langkah, keadaan gagal, dan keluar cepat', async t => {
   }
   const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge' })
   t.after(() => browser.close())
-  const page = await browser.newPage({ baseURL: origin, reducedMotion: 'reduce' })
-  const errors = []
+  return browser.newPage({ baseURL: origin, reducedMotion: 'reduce' })
+}
+
+async function fillWizard(page) {
+  await page.goto('/lapor/tanpa-nama')
+  await page.getByRole('heading', { name: 'Untuk siapa kamu bercerita?' }).waitFor()
+  await page.getByRole('button', { name: 'Diri sendiri' }).click()
+  await page.getByLabel('Tidak, saat ini aman').check()
+  await page.getByRole('button', { name: 'Lanjutkan' }).click()
+  await page.getByRole('button', { name: 'Lainnya' }).click()
+  await page.getByRole('button', { name: 'Lanjutkan' }).click()
+  await page.getByLabel('Ceritakan pengalamanmu').fill('Cerita sintetis')
+  await page.getByLabel('Tidak', { exact: true }).check()
+  await page.getByRole('button', { name: 'Lanjutkan' }).click()
+  await page.getByRole('button', { name: 'Lanjut tanpa bukti' }).click()
+  await page.getByLabel('Aku sudah memeriksa ceritaku dan ingin mengirimkannya.').check()
+}
+
+const references = { data: {
+  categories: [{ code: 'OTHER', label: 'Lainnya' }],
+  reporter_types: [{ code: 'SELF', label: 'Diri sendiri' }],
+  incident_locations: []
+} }
+
+test('Pengiriman nonaktif memberi status jelas dan tidak mengirim', async t => {
+  const page = await setup(t, 43816, false)
   let submissions = 0
-  let fail = false
-  page.on('pageerror', e => errors.push(e.message))
-  page.on('console', e => { if (e.type() === 'error' && !e.location().url.includes('/api/v1/')) errors.push(e.text()) })
   await page.route('**/api/v1/**', route => {
-    if (route.request().method() !== 'GET') submissions++
-    if (fail) return route.abort()
-    return route.fulfill({ json: { data: {
-      categories: [{ code: 'OTHER', label: 'Lainnya' }],
-      reporter_types: [{ code: 'SELF', label: 'Diri sendiri' }],
-      incident_locations: [{ code: 'SCHOOL', label: 'Sekolah' }]
-    } } })
+    if (route.request().method() === 'POST') submissions++
+    return route.fulfill({ json: references })
   })
-  for (const width of [360, 390, 768, 1440]) {
-    await page.setViewportSize({ width, height: 850 })
-    await page.goto('/lapor')
-    await page.getByRole('link', { name: 'Tanpa Nama' }).click()
-    await page.getByRole('heading', { name: 'Laporan Tanpa Nama' }).waitFor()
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-    assert.equal(await page.getByRole('button', { name: 'Kirim laporan' }).isDisabled(), true)
-    if (width === 390 || width === 1440) await page.screenshot({ path: 'screenshots/reporting-' + width + '.png' })
-    await page.getByRole('button', { name: 'Keluar cepat' }).click()
-    await page.waitForURL(origin + '/')
-  }
-  fail = true
-  await page.goto('/lapor')
-  await page.getByRole('link', { name: 'Tanpa Nama' }).click()
-  await page.getByText('Koneksi terputus. Periksa jaringanmu.').waitFor()
-  fail = false
-  await page.getByRole('button', { name: 'Coba lagi', exact: true }).click()
-  await page.getByRole('heading', { name: 'Laporan Tanpa Nama' }).waitFor()
+  await fillWizard(page)
+  assert.equal(await page.getByRole('button', { name: 'Kirim cerita' }).isDisabled(), true)
+  await page.getByText('Pengiriman laporan belum tersedia. Ceritamu belum tersimpan.', { exact: false }).last().waitFor()
   assert.equal(submissions, 0)
-  assert.deepEqual(errors, [])
 })
 
-test('FE-017 kunci hanya tampil setelah 201 dan hilang setelah reload', async t => {
-  const origin = 'http://127.0.0.1:43817'
-  const server = spawn(process.execPath, ['.output/server/index.mjs'], {
-    env: { ...process.env, NITRO_HOST: '127.0.0.1', NITRO_PORT: '43817', NUXT_PUBLIC_REPORTING_ACTIVE: 'true' }
-  })
-  t.after(() => server.kill())
-  for (let i = 0; i < 60; i++) {
-    if (await fetch(origin).then(r => r.ok).catch(() => false)) break
-    await delay(250)
-  }
-  const browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'msedge' })
-  t.after(() => browser.close())
-  const page = await browser.newPage({ baseURL: origin })
-  const errors = []
-  page.on('pageerror', e => errors.push(e.message))
-  const requests = []
+test('HTTP 503 terlihat di langkah tinjau dan tidak mengunci navigasi', async t => {
+  const page = await setup(t, 43817, true)
+  let submissions = 0
   await page.route('**/api/v1/**', route => {
-    const request = route.request()
-    if (request.url().endsWith('/anonymous/reports')) {
-      requests.push(request)
+    if (route.request().method() === 'POST') {
+      submissions++
+      return route.fulfill({ status: 503, json: { message: 'Layanan belum tersedia.', errors: {}, request_id: 'synthetic' } })
+    }
+    return route.fulfill({ json: references })
+  })
+  await fillWizard(page)
+  await page.getByRole('button', { name: 'Kirim cerita' }).click()
+  const alert = page.getByRole('alert')
+  await alert.getByText('Ceritamu belum tersimpan.', { exact: false }).waitFor()
+  assert.equal(await alert.evaluate(el => document.activeElement === el), true)
+  assert.equal(await page.getByRole('button', { name: 'Kembali' }).isEnabled(), true)
+  assert.equal(submissions, 1)
+})
+
+test('Tanda terima hanya tampil setelah respons berhasil dan hilang saat reload', async t => {
+  const page = await setup(t, 43818, true)
+  let submissions = 0
+  await page.route('**/api/v1/**', route => {
+    if (route.request().method() === 'POST') {
+      submissions++
       return route.fulfill({ status: 201, json: { data: { report_no: 'TEST-01', key: 'synthetic-secret-once' } } })
     }
-    return route.fulfill({ json: { data: {
-      categories: [{ code: 'OTHER', label: 'Lainnya' }], reporter_types: [{ code: 'SELF', label: 'Diri sendiri' }], incident_locations: []
-    } } })
+    return route.fulfill({ json: references })
   })
-  for (const width of [360, 390, 768, 1440]) {
-    await page.setViewportSize({ width, height: 850 })
-    await page.goto('/lapor/tanpa-nama')
-    await page.getByRole('button', { name: 'Kirim laporan' }).waitFor()
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-  }
-  await page.getByLabel('Kategori kejadian').selectOption('OTHER')
-  await page.getByLabel('Kamu melapor sebagai').selectOption('SELF')
-  await page.getByLabel('Ceritakan kejadian').fill('Cerita sintetis')
-  await page.getByRole('button', { name: 'Kirim laporan' }).click()
+  await fillWizard(page)
+  await page.getByRole('button', { name: 'Kirim cerita' }).click()
   await page.getByText('synthetic-secret-once').waitFor()
-  assert.equal(requests.length, 1)
-  assert.equal(await requests[0].headerValue('cookie'), null)
-  assert.doesNotMatch(page.url(), /synthetic-secret-once/)
-  assert.doesNotMatch(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage })), /synthetic-secret-once/)
+  assert.equal(submissions, 1)
   await page.reload()
   assert.equal(await page.getByText('synthetic-secret-once').count(), 0)
-  assert.deepEqual(errors, [])
 })

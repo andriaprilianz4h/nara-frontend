@@ -1,5 +1,12 @@
 # Progres Frontend NARA
 
+## Umpan balik pengiriman anonim · 16 Desember 2026
+
+- Pada langkah tinjau, HTTP 503 sekarang menampilkan pesan bahwa pengiriman belum tersedia dan cerita belum tersimpan. Fokus berpindah ke pesan agar hasil klik terlihat. Navigasi kembali tetap tersedia setelah penolakan yang pasti.
+- Saat pelaporan nonaktif, pesan yang sama muncul dekat tombol kirim. Tes browser pelaporan diperbarui untuk wizard aktual, meliputi keadaan nonaktif, 503, dan tanda terima sukses sintetis.
+- Backend masih memakai routing pelaporan tertutup. Pengiriman nyata menunggu kesiapan routing dan SOP sekolah.
+- Verifikasi lulus: `pnpm typecheck`, `pnpm build`, `pnpm test:showcase` pada enam viewport, dan `pnpm test` dengan 17 tes. Skenario HTTP 503 memakai respons sintetis. Klik pada server development pengguna belum diamati langsung.
+
 - Selesai dan diverifikasi sebelumnya: FE-NARA-001 sampai FE-NARA-003.
 - Selesai: FE-NARA-004 UI login, sesi Sanctum/CSRF, refresh profil, arahkan berdasarkan role, keluar, ganti kata sandi, validasi dan pemetaan error.
 - Verifikasi ulang pada FE-NARA-005. Tombol masuk dan ganti kata sandi kini mengirim formulir. `pnpm test:auth` lulus pada hasil build lokal dengan API sintetis, termasuk CSRF, refresh sesi, ganti kata sandi, logout, 403, 419, 422 dan 429.
@@ -82,3 +89,13 @@ Verifikasi frontend. `pnpm typecheck`, `pnpm build`, `pnpm test` (12/12), dan `p
 - Selesai di frontend. Menu API `my-consultations`, tab bawah, dan pintasan dashboard siswa menuju `/konsultasi-saya`. Halaman menyiapkan daftar permintaan, pilihan topik, input waktu WIB, pengiriman dengan CSRF, dan pembatalan. Waktu REQUESTED diberi label menunggu konfirmasi. State dibersihkan saat akun berganti atau halaman ditutup.
 - Kendala integrasi. Route GET `/me/consultations`, POST `/consultations`, dan POST `/consultations/{id}/cancel` BE-NARA-030 belum terdaftar di Laravel. Saat 404, halaman menampilkan layanan belum tersedia dan tidak membuka formulir. Pengiriman serta pembatalan aktual belum diverifikasi.
 - Lulus. Typecheck, build, tes 16/16, showcase enam viewport. Tes browser sintetis memeriksa 360, 390, 768, 1440 px, 404, retry, status REQUESTED, penolakan waktu lampau, pengiriman sintetis, console, dan overflow. Berikutnya selesaikan BE-NARA-030 lalu uji dengan akun siswa sintetis.
+
+## Modal Bercerita di Landing Services · 15 Desember 2026
+
+- Tampilan modal Bercerita diperbarui dengan lebar adaptif, hierarki judul yang jelas, kartu informasi yang tidak menyerupai tombol aktif, pesan status layanan, dan tombol tutup lebar. Komponen modal lain tetap memakai gaya existing.
+- Bukti visual sintetis tersedia di screenshots/landing-bercerita-modal-390.png dan landing-bercerita-modal-1440.png. Pemeriksaan browser memastikan modal masuk viewport dan menampilkan tiga opsi. Typecheck, build, tes 16/16, dan showcase enam viewport lulus.
+
+## Scrollbar modal Bercerita · 15 Desember 2026
+
+- Area scroll dipindahkan ke kontainer di dalam dialog agar rounded corner modal utuh. Scrollbar memakai thumb pastel teal, track transparan, lebar 6 px, dan tanpa tombol panah. Modal lain mempertahankan gaya existing.
+- Lulus. Typecheck, build, tes 16/16 dan showcase enam viewport. Tes browser pada tinggi 560 px membuktikan kontainer dalam dapat digulir, dialog luar tetap clipped, dan modal tidak keluar dari viewport. Bukti sintetis di screenshots/landing-bercerita-modal-scroll-390.png.

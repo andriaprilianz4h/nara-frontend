@@ -1,6 +1,29 @@
+
 <script setup lang="ts">
-import { Menu, X, Heart, School, ChevronRight, Sparkle } from '@lucide/vue'
-const icons = { Menu, X, Heart, School, ChevronRight, Sparkle }
+import {
+  Menu,
+  X,
+  Heart,
+  School,
+  ChevronRight,
+  Sparkle,
+  ShieldCheck,
+  UserRound,
+  Search
+} from '@lucide/vue'
+
+const icons = {
+  Menu,
+  X,
+  Heart,
+  School,
+  ChevronRight,
+  Sparkle,
+  ShieldCheck,
+  UserRound,
+  Search
+}
+
 defineProps<{ name: keyof typeof icons, size?: number }>()
 </script>
 
