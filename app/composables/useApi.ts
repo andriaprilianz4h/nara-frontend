@@ -59,6 +59,11 @@ export function useApi() {
     permissions: () => sessionRequest<{ data: unknown }>('/me/permissions'),
     navigation: () => sessionRequest<{ data: unknown }>('/me/navigation'),
     studentDashboard: () => sessionRequest<{ data: unknown }>('/dashboards/student'),
+    ownReports: (page: number) => sessionRequest<{ data: unknown }>('/me/reports?page=' + page),
+    ownReport: (id: string) => sessionRequest<{ data: unknown }>('/me/reports/' + encodeURIComponent(id)),
+    ownConsultations: () => sessionRequest<{ data: unknown }>('/me/consultations'),
+    requestConsultation: (topic: string, requested_at: string) => sessionRequest<{ data: unknown }>('/consultations', 'POST', { topic, requested_at }),
+    cancelConsultation: (id: string) => sessionRequest<{ data: unknown }>('/consultations/' + encodeURIComponent(id) + '/cancel', 'POST'),
     async login(username: string, password: string) {
       return await apiRequest<{ data: AccountProfile }>('/auth/login', 'POST', { username, password })
     },

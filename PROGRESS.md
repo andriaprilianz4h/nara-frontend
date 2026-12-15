@@ -70,3 +70,15 @@ Verifikasi frontend. `pnpm typecheck`, `pnpm build`, `pnpm test` (12/12), dan `p
 - Selesai di frontend. Rute /lapor/tanpa-nama memakai klien POST anonim tanpa cookie. Pilihan referensi diambil tanpa cookie. Pengiriman tetap nonaktif secara bawaan. Nomor dan kunci hanya ditampilkan setelah respons 201 valid, hanya di memori, dan hilang saat reload atau keluar cepat. Kesalahan validasi, jaringan, serta respons tanpa konfirmasi ditangani tanpa sukses semu. Ketika hasil jaringan tidak pasti, pengiriman ulang ditahan.
 - Bukti opsional hanya dipilih di perangkat. Endpoint unggah anonim BE-NARA-019 belum terdaftar di routes/api.php, sehingga tidak ada unggahan atau klaim unggah berhasil. Uji unggah gagal sesudah laporan sukses belum dapat dilakukan terhadap backend aktual.
 - Verifikasi. Typecheck, build, tes 14/14 dan showcase enam viewport lulus. Tes browser sintetis mencakup empat lebar layar, tanpa cookie, kunci tidak masuk URL atau storage, reload, dan pelaporan nonaktif. Berikutnya hubungkan unggah bukti setelah BE-NARA-019 tersedia dan verifikasi sesi sekolah dengan backend aktual.
+
+## Laporan saya · 15 Desember 2026
+
+- Selesai di frontend. Menu `my-reports` menuju `/laporan-saya`. Daftar memakai GET `/me/reports?page=N` dan detail memakai GET `/me/reports/{id}` dengan sesi. Daftar hanya menampilkan nomor, status, waktu lokal, dan tautan detail. Detail hanya menampilkan status serta timeline publik dari kontrak. Respons dibersihkan saat akun berubah atau halaman ditutup. Laporan anonim tetap di jalur nomor dan kunci.
+- Verifikasi. Typecheck, build, tes 15/15, dan showcase enam viewport lulus. Tes browser sintetis mencakup empat lebar layar, keadaan kosong, 403, detail, dan pergantian akun. Sesi Laravel aktual belum diuji.
+- Berikutnya. Periksa dengan akun siswa uji di Laravel dan lanjutkan integrasi pelaporan rahasia FE-NARA-018 sesuai prioritas proyek.
+
+## Konsultasi saya · 15 Desember 2026
+
+- Selesai di frontend. Menu API `my-consultations`, tab bawah, dan pintasan dashboard siswa menuju `/konsultasi-saya`. Halaman menyiapkan daftar permintaan, pilihan topik, input waktu WIB, pengiriman dengan CSRF, dan pembatalan. Waktu REQUESTED diberi label menunggu konfirmasi. State dibersihkan saat akun berganti atau halaman ditutup.
+- Kendala integrasi. Route GET `/me/consultations`, POST `/consultations`, dan POST `/consultations/{id}/cancel` BE-NARA-030 belum terdaftar di Laravel. Saat 404, halaman menampilkan layanan belum tersedia dan tidak membuka formulir. Pengiriman serta pembatalan aktual belum diverifikasi.
+- Lulus. Typecheck, build, tes 16/16, showcase enam viewport. Tes browser sintetis memeriksa 360, 390, 768, 1440 px, 404, retry, status REQUESTED, penolakan waktu lampau, pengiriman sintetis, console, dan overflow. Berikutnya selesaikan BE-NARA-030 lalu uji dengan akun siswa sintetis.

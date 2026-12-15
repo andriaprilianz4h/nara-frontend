@@ -112,7 +112,8 @@ test('Dashboard RBAC untuk tujuh peran, layar kecil dan pergantian sesi', async 
       assert.deepEqual(labels.map(label => label.replace('(belum tersedia)', '').trim()),
         current[0] === 'STUDENT' ? ['Beranda', 'Laporan', 'Bercerita', 'BK'] : ['Beranda'])
       assert.equal(await bottom.getByRole('link', { name: 'Bercerita' }).count(), current[0] === 'STUDENT' ? 1 : 0)
-      assert.equal(await bottom.getByRole('link', { name: /Laporan|^BK$/ }).count(), 0)
+      assert.equal(await bottom.getByRole('link', { name: 'Laporan' }).count(), current[0] === 'STUDENT' ? 1 : 0)
+      assert.equal(await bottom.getByRole('link', { name: 'BK', exact: true }).count(), current[0] === 'STUDENT' ? 1 : 0)
     } else {
       await bottom.waitFor({ state: 'hidden' })
     }
@@ -132,8 +133,8 @@ test('Dashboard RBAC untuk tujuh peran, layar kecil dan pergantian sesi', async 
     assert.equal(await group.getAttribute('aria-expanded'), 'true')
     if (current[0] === 'STUDENT') {
       assert.deepEqual(await nav.locator('.dashboard-menu-unavailable:visible > span').allTextContents().then(labels =>
-        labels.slice(0, 2).map(label => label.replace('Belum tersedia', '').trim())
-      ), ['Laporan saya', 'Konsultasi saya'])
+        labels.slice(0, 1).map(label => label.replace('Belum tersedia', '').trim())
+      ), ['Tujuan asing'])
     }
     await group.press('Space')
     assert.equal(await group.getAttribute('aria-expanded'), 'false')

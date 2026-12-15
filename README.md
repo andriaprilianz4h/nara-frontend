@@ -71,6 +71,14 @@ Halaman `/lapor` memuat pilihan kategori, posisi pelapor, dan lokasi dari `GET /
 
 Halaman `/lapor/tanpa-nama` mengirim `POST /api/v1/anonymous/reports` tanpa cookie saat pelaporan diaktifkan. Nomor dan kunci akses hanya ditampilkan dari respons sukses yang valid. Kunci tidak disimpan di browser. Unggah bukti menunggu endpoint BE-NARA-019 tersedia. Pilihan berkas saat ini tetap di perangkat dan tidak dikirim.
 
+## Laporan saya
+
+Halaman `/laporan-saya` memuat laporan rahasia milik akun melalui `GET /api/v1/me/reports?page=N`. Detail `/laporan-saya/{id}` memuat status dan pesan publik melalui `GET /api/v1/me/reports/{id}`. Keduanya menggunakan sesi Sanctum, menyimpan respons hanya selama halaman aktif, dan membersihkan data saat akun berubah. Laporan anonim diperiksa lewat `/cek-laporan` menggunakan nomor dan kunci.
+
+## Konsultasi saya
+
+Menu `my-consultations` membuka `/konsultasi-saya`. Halaman menampilkan permintaan siswa, topik, waktu WIB, status, dan pembatalan dengan sesi Sanctum. Waktu yang diminta ditampilkan sebagai permintaan sampai backend mengonfirmasi jadwal. Endpoint BE-NARA-030 belum terdaftar, sehingga halaman menampilkan keadaan layanan belum tersedia dan tidak membuka pengiriman saat ini.
+
 Setelah build, jalankan `corepack pnpm test:auth` untuk menguji login secara sintetis. Tes menjalankan hasil build pada loopback port 43791 dan membuka Microsoft Edge. Hasil terakhir dicatat di PROGRESS.md.
 
 ## Dashboard siswa · FE-NARA-015

@@ -26,7 +26,7 @@ const tips = useTemplateRef('tips')
 const moods = [['😄', 'Senang'], ['😌', 'Tenang'], ['😐', 'Biasa'], ['😢', 'Sedih'], ['😠', 'Marah']] as const
 const links = [
   { title: 'Bercerita', subtitle: 'Bagikan perasaanmu', icon: MessageCircleHeart, to: '/bercerita' },
-  { title: 'Konsultasi BK', subtitle: 'Bicara dengan guru BK', icon: MessagesSquare, to: '/konsultasi' },
+  { title: 'Konsultasi BK', subtitle: 'Bicara dengan guru BK', icon: MessagesSquare, to: '/konsultasi-saya' },
   { title: 'Ruang belajar', subtitle: 'Temukan tips untukmu', icon: BookOpen, to: '/belajar' }
 ]
 const empty = computed(() => data.value && !data.value.stories && !data.value.pending_consultations && !data.value.confidential_reports)
