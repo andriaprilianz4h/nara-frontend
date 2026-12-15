@@ -43,6 +43,16 @@ export function useApi() {
   }
   return {
     health: () => get<{ status: 'ok' }>('/health'),
+    reportReferences: () => $fetch<{ data: unknown }>('/reports/references', {
+      baseURL, credentials: 'omit', headers: { accept: 'application/json' },
+      retry: 0, timeout: 10000, cache: 'no-store', redirect: 'error'
+    }),
+    anonymousReport: (payload: { category: string, reporter_type: string, narrative: string, location?: string, urgent: boolean, conflict: boolean }) =>
+      $fetch<{ data: unknown }>('/anonymous/reports', {
+        baseURL, method: 'POST', body: payload, credentials: 'omit',
+        headers: { accept: 'application/json' }, retry: 0, timeout: 15000,
+        cache: 'no-store', redirect: 'error'
+      }),
     async csrf() {
       await $fetch('/sanctum/csrf-cookie', { credentials: 'same-origin', retry: 0, timeout: 10000, cache: 'no-store', redirect: 'error' })
     },
@@ -84,7 +94,7 @@ export function useApi() {
       return await sessionRequest<{ data: Array<{ public_id: string, code: string, label: string }> }>('/counseling/topics')
     },
     async stories() {
-      return await sessionRequest<{ data: Array<{ public_id: string, topic: string, body: string, created_at: string }> }>('/me/stories')
+      return await sessionRequest<{ data: Array<{ public_id: string, topic: string, created_at: string }> }>('/me/stories')
     },
     async createStory(body: { topic: string, body: string }) {
       return await sessionRequest<{ data: { public_id: string, topic: string } }>('/stories', 'POST', body)

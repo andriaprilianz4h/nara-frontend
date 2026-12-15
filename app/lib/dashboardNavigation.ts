@@ -31,6 +31,6 @@ export function parseNavigation(data: unknown): NavigationItem[] {
 
 export function navigationRoute(name: string | null, hasRoute: (name: string) => boolean) {
   if (!name || !/^[a-z][a-z0-9-]*$/.test(name)) return undefined
-  const resolved = name === 'account' ? 'akun' : name
+  const resolved = name === 'account' ? 'akun' : name === 'my-stories' ? 'cerita' : name
   return hasRoute(resolved) ? resolved : undefined
 }

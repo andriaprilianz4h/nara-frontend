@@ -19,9 +19,10 @@ test('Navigasi mengurutkan setiap tingkat dan mempertahankan tujuan yang belum t
 })
 
 test('Tujuan API dipetakan ke named route yang terdaftar', () => {
-  const exists = name => ['dashboard', 'akun', 'halaman-baru'].includes(name)
+  const exists = name => ['dashboard', 'akun', 'cerita', 'halaman-baru'].includes(name)
   assert.equal(navigationRoute('dashboard', exists), 'dashboard')
   assert.equal(navigationRoute('account', exists), 'akun')
+  assert.equal(navigationRoute('my-stories', exists), 'cerita')
   assert.equal(navigationRoute('halaman-baru', exists), 'halaman-baru')
   for (const value of [null, 'my-reports', '//example.invalid', '/dashboard']) {
     assert.equal(navigationRoute(value, exists), undefined)

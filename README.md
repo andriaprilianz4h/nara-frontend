@@ -63,6 +63,14 @@ Pada lebar hingga 800 px, tab bawah memakai urutan Beranda, Laporan, Bercerita, 
 
 Proxy Nuxt development meneruskan `/sanctum` dan `/api/v1` ke backend tanpa mengganti host asal. Pastikan konfigurasi Laravel mengizinkan origin frontend. Tetapkan NUXT_PUBLIC_API_BASE=/api/v1 pada .env lokal bila diperlukan. MFA belum memiliki UI verifikasi. Backend menolak login akun yang MFA-nya tertunda.
 
+## Formulir pelaporan FE-NARA-016
+
+Halaman `/lapor` memuat pilihan kategori, posisi pelapor, dan lokasi dari `GET /api/v1/reports/references` tanpa cookie. Halaman membandingkan Tanpa Nama dan Identitas Rahasia, lalu menyediakan langkah kategori, kejadian, dan tinjau. Isian hanya berada di memori halaman. Tombol keluar cepat membersihkan isian dan kembali ke beranda. Pengiriman belum disediakan dalam task ini, termasuk ketika pelaporan diaktifkan. Lanjutkan integrasi pengiriman pada FE-NARA-017.
+
+## Laporan anonim FE-NARA-017
+
+Halaman `/lapor/tanpa-nama` mengirim `POST /api/v1/anonymous/reports` tanpa cookie saat pelaporan diaktifkan. Nomor dan kunci akses hanya ditampilkan dari respons sukses yang valid. Kunci tidak disimpan di browser. Unggah bukti menunggu endpoint BE-NARA-019 tersedia. Pilihan berkas saat ini tetap di perangkat dan tidak dikirim.
+
 Setelah build, jalankan `corepack pnpm test:auth` untuk menguji login secara sintetis. Tes menjalankan hasil build pada loopback port 43791 dan membuka Microsoft Edge. Hasil terakhir dicatat di PROGRESS.md.
 
 ## Dashboard siswa · FE-NARA-015

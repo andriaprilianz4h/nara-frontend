@@ -111,7 +111,8 @@ test('Dashboard RBAC untuk tujuh peran, layar kecil dan pergantian sesi', async 
       const labels = await bottom.locator('li').allTextContents()
       assert.deepEqual(labels.map(label => label.replace('(belum tersedia)', '').trim()),
         current[0] === 'STUDENT' ? ['Beranda', 'Laporan', 'Bercerita', 'BK'] : ['Beranda'])
-      assert.equal(await bottom.getByRole('link', { name: /Laporan|Bercerita|BK/ }).count(), 0)
+      assert.equal(await bottom.getByRole('link', { name: 'Bercerita' }).count(), current[0] === 'STUDENT' ? 1 : 0)
+      assert.equal(await bottom.getByRole('link', { name: /Laporan|^BK$/ }).count(), 0)
     } else {
       await bottom.waitFor({ state: 'hidden' })
     }
@@ -131,8 +132,8 @@ test('Dashboard RBAC untuk tujuh peran, layar kecil dan pergantian sesi', async 
     assert.equal(await group.getAttribute('aria-expanded'), 'true')
     if (current[0] === 'STUDENT') {
       assert.deepEqual(await nav.locator('.dashboard-menu-unavailable:visible > span').allTextContents().then(labels =>
-        labels.slice(0, 3).map(label => label.replace('Belum tersedia', '').trim())
-      ), ['Laporan saya', 'Cerita saya', 'Konsultasi saya'])
+        labels.slice(0, 2).map(label => label.replace('Belum tersedia', '').trim())
+      ), ['Laporan saya', 'Konsultasi saya'])
     }
     await group.press('Space')
     assert.equal(await group.getAttribute('aria-expanded'), 'false')
@@ -233,7 +234,8 @@ test('Portal NARA dengan API sintetis', async t => {
     for (const path of ['/', '/lapor', '/tanpa-nama', '/cek-laporan', '/login', '/aktivasi', '/bercerita', '/belajar', '/konsultasi']) {
       if (path !== '/' && ![360, 768, 1440].includes(width)) continue
       await page.goto(path)
-      await page.getByText('Terhubung ke server').waitFor({ state: 'attached' })
+      if (path === '/lapor') await page.getByRole('heading', { name: 'Berani bercerita' }).waitFor()
+      else await page.getByText('Terhubung ke server').waitFor({ state: 'attached' })
       await page.evaluate(() => document.fonts.ready)
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + ' ' + width)
       if (path === '/') {

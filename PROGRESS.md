@@ -4,7 +4,7 @@
 - Selesai: FE-NARA-004 UI login, sesi Sanctum/CSRF, refresh profil, arahkan berdasarkan role, keluar, ganti kata sandi, validasi dan pemetaan error.
 - Verifikasi ulang pada FE-NARA-005. Tombol masuk dan ganti kata sandi kini mengirim formulir. `pnpm test:auth` lulus pada hasil build lokal dengan API sintetis, termasuk CSRF, refresh sesi, ganti kata sandi, logout, 403, 419, 422 dan 429.
 
-## FE-NARA-025 — Student Story (UI awal, tanpa data backend)
+## FE-NARA-025 — Student Story
 
 Selesai dikerjakan UI-nya pada sesi ini. Halaman `/cerita` dibuat untuk siswa dengan form topik dan isi cerita, riwayat pribadi, dan pesan bahwa cerita terpisah dari laporan resmi. API client `useApi` diperluas dengan `topics()`, `stories()`, dan `createStory()`. Halaman lama `/bercerita` diarahkan ke `/cerita`.
 
@@ -13,7 +13,9 @@ Selesai dikerjakan UI-nya pada sesi ini. Halaman `/cerita` dibuat untuk siswa de
 - `app/pages/bercerita.vue` — redirect ke `/cerita`.
 - Typecheck, build, dan `pnpm test` (12/12) lulus.
 
-Catatan: Backend BE-NARA-028 masih backlog, sehingga endpoint story belum tersedia. UI masih menggunakan data kosong / simulasi sesuai instruksi task "UI nya tanpa data dulu".
+Pembaruan 15 Desember 2026. Halaman kini menghapus riwayat saat berganti sesi, tidak menampilkan isi cerita dalam daftar, menangani loading, kegagalan dan retry secara terpisah, serta memeriksa respons sebelum menampilkan sukses. Sidebar dan tab bawah memetakan `my-stories` ke `/cerita`. Pengiriman membutuhkan penerima yang dikonfirmasi API. Endpoint yang tercantum belum menyediakan penerima dan route BE-NARA-028 belum terdaftar di Laravel, sehingga pengiriman belum dapat diverifikasi dan tombol ditahan saat penerima tidak tersedia. Berikutnya backend menyediakan endpoint serta informasi penerima aman, kemudian uji dengan sesi siswa sintetis.
+
+Verifikasi frontend. `pnpm typecheck`, `pnpm build`, `pnpm test` (12/12), dan `pnpm test:showcase` (enam viewport) lulus. Pengiriman cerita aktual, respons penerima, dan browser khusus halaman cerita pada 360, 390, 768, dan 1440 px belum diverifikasi. Build menghasilkan peringatan performa plugin dari bundler, tanpa kegagalan.
 
 ## FE-NARA-005
 
@@ -56,3 +58,15 @@ Catatan: Backend BE-NARA-028 masih backlog, sehingga endpoint story belum tersed
 - Lulus. Typecheck, build, 12/12 tes, tes autentikasi, showcase enam viewport. Uji browser sintetis 360, 390, 768, 1440 px, keyboard, tujuh peran, ganti akun siswa, keluar lewat drawer, keadaan kosong, offline, respons tidak valid, 401/403/429/500 dan coba lagi. Tidak ada error aplikasi atau hidrasi yang terdeteksi. Bukti di screenshots/dashboard-siswa-390.png dan dashboard-siswa-1440.png.
 - Batas verifikasi. Proxy lokal memberi 401 tanpa sesi. Sesi siswa Laravel aktual belum diuji. API hanya menyediakan jumlah aktivitas. Rute riwayat privat belum tersedia dan menu Belajar bergantung pada API.
 - Berikutnya. Verifikasi dengan akun uji Laravel, sambungkan riwayat saat rute tersedia dan lanjutkan FE-NARA-016 sesuai backlog.
+
+## FE-NARA-016 · Pemilihan metode dan langkah pelaporan · 15 Desember 2026
+
+- Selesai. Halaman /lapor membandingkan Tanpa Nama dan Identitas Rahasia, menampilkan batas privasi, bantuan langsung, keluar cepat, serta langkah kategori, kejadian, dan tinjau. Pilihan kategori, posisi pelapor, dan lokasi berasal dari GET /api/v1/reports/references tanpa cookie. Isian hanya berada di memori komponen dan dibersihkan ketika keluar.
+- Pengiriman laporan belum diaktifkan. Tidak ada tombol kirim atau simulasi keberhasilan. Ketika referensi kosong atau gagal dimuat, halaman menampilkan keadaan aman dan retry.
+- Verifikasi. Typecheck, build, tes 13/13, dan showcase enam viewport lulus. Tes browser FE-016 lulus pada 360, 390, 768, dan 1440 px dengan data sintetis. Console dan overflow diperiksa. Screenshot di screenshots/reporting-390.png dan reporting-1440.png. Pengiriman aktual belum diuji karena belum termasuk FE-016. Berikutnya FE-NARA-017.
+
+## FE-NARA-017 · Laporan Tanpa Nama · 15 Desember 2026
+
+- Selesai di frontend. Rute /lapor/tanpa-nama memakai klien POST anonim tanpa cookie. Pilihan referensi diambil tanpa cookie. Pengiriman tetap nonaktif secara bawaan. Nomor dan kunci hanya ditampilkan setelah respons 201 valid, hanya di memori, dan hilang saat reload atau keluar cepat. Kesalahan validasi, jaringan, serta respons tanpa konfirmasi ditangani tanpa sukses semu. Ketika hasil jaringan tidak pasti, pengiriman ulang ditahan.
+- Bukti opsional hanya dipilih di perangkat. Endpoint unggah anonim BE-NARA-019 belum terdaftar di routes/api.php, sehingga tidak ada unggahan atau klaim unggah berhasil. Uji unggah gagal sesudah laporan sukses belum dapat dilakukan terhadap backend aktual.
+- Verifikasi. Typecheck, build, tes 14/14 dan showcase enam viewport lulus. Tes browser sintetis mencakup empat lebar layar, tanpa cookie, kunci tidak masuk URL atau storage, reload, dan pelaporan nonaktif. Berikutnya hubungkan unggah bukti setelah BE-NARA-019 tersedia dan verifikasi sesi sekolah dengan backend aktual.
