@@ -34,12 +34,12 @@ const schema = loginSchema
 const state = reactive({ username, password })
 const stay = computed(() => {
   const next = route.query.next
-  return next === '/akun' ? '/akun' : '/dashboard'
+  return next === '/akun' || next === '/lapor/rahasia' || next === '/konsultasi' || next === '/konsultasi-saya' ? next : '/dashboard'
 })
 
 onMounted(async () => {
   if (await auth.refresh()) {
-    await router.replace('/dashboard')
+    await router.replace(stay.value)
   } else {
     checkingSession.value = false
   }

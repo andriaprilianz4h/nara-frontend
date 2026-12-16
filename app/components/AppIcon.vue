@@ -9,7 +9,10 @@ import {
   Sparkle,
   ShieldCheck,
   UserRound,
-  Search
+  Search,
+  BookOpen,
+  CirclePlay,
+  MessagesSquare
 } from '@lucide/vue'
 
 const icons = {
@@ -21,7 +24,10 @@ const icons = {
   Sparkle,
   ShieldCheck,
   UserRound,
-  Search
+  Search,
+  BookOpen,
+  CirclePlay,
+  MessagesSquare
 }
 
 defineProps<{ name: keyof typeof icons, size?: number }>()

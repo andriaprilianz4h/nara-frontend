@@ -53,6 +53,32 @@ export function useApi() {
         headers: { accept: 'application/json' }, retry: 0, timeout: 15000,
         cache: 'no-store', redirect: 'error'
       }),
+    confidentialReport: (payload: { category: string, reporter_type: string, narrative: string, location?: string, urgent: boolean, conflict: boolean }) =>
+      sessionRequest<{ data: unknown }>('/reports', 'POST', payload),
+    anonymousTrack: (payload: { report_no: string, key: string }, signal?: AbortSignal) =>
+      $fetch<{ data: unknown }>('/anonymous/track', {
+        baseURL, method: 'POST', body: payload, credentials: 'omit', signal,
+        headers: { accept: 'application/json' }, retry: 0, timeout: 10000,
+        cache: 'no-store', redirect: 'error'
+      }),
+    educationCategories: () => $fetch<{ data: unknown }>('/education/categories', {
+      baseURL, credentials: 'omit', headers: { accept: 'application/json' },
+      retry: 0, timeout: 10000, cache: 'no-store', redirect: 'error'
+    }),
+    educationContents: (params: { category?: string, search?: string, page: number }, signal?: AbortSignal) =>
+      $fetch<{ data: unknown, meta: unknown }>('/education', {
+        baseURL, query: params, credentials: 'omit', signal,
+        headers: { accept: 'application/json' }, retry: 0, timeout: 10000,
+        cache: 'no-store', redirect: 'error'
+      }),
+    educationContent: (id: string) => $fetch<{ data: unknown }>('/education/' + encodeURIComponent(id), {
+      baseURL, credentials: 'omit', headers: { accept: 'application/json' },
+      retry: 0, timeout: 10000, cache: 'no-store', redirect: 'error'
+    }),
+    educationFaqs: () => $fetch<{ data: unknown }>('/faq', {
+      baseURL, credentials: 'omit', headers: { accept: 'application/json' },
+      retry: 0, timeout: 10000, cache: 'no-store', redirect: 'error'
+    }),
     async csrf() {
       await $fetch('/sanctum/csrf-cookie', { credentials: 'same-origin', retry: 0, timeout: 10000, cache: 'no-store', redirect: 'error' })
     },
@@ -98,8 +124,14 @@ export function useApi() {
     async topics() {
       return await sessionRequest<{ data: Array<{ public_id: string, code: string, label: string }> }>('/counseling/topics')
     },
-    async stories() {
-      return await sessionRequest<{ data: Array<{ public_id: string, topic: string, created_at: string }> }>('/me/stories')
+    async storyReadiness() {
+      return await sessionRequest<{ data: unknown }>('/stories/readiness')
+    },
+    async stories(page = 1) {
+      return await sessionRequest<{ data: Array<{ public_id: string, topic: string, created_at: string }> }>('/me/stories?page=' + page)
+    },
+    async story(id: string) {
+      return await sessionRequest<{ data: { public_id: string, topic: string, body: string, created_at: string } }>('/stories/' + encodeURIComponent(id))
     },
     async createStory(body: { topic: string, body: string }) {
       return await sessionRequest<{ data: { public_id: string, topic: string } }>('/stories', 'POST', body)

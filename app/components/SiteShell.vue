@@ -9,11 +9,14 @@ const help = useTemplateRef('help')
 provide('openLandingHelp', () => help.value?.open())
 onMounted(() => {
   void service.check()
-  void auth.refreshPortal()
-  window.addEventListener('focus', auth.refreshPortal)
+  if (!route.path.startsWith('/belajar')) void auth.refreshPortal()
+  window.addEventListener('focus', refreshPublicSession)
 })
-onBeforeUnmount(() => window.removeEventListener('focus', auth.refreshPortal))
-watch(() => route.path, () => { void auth.refreshPortal() })
+function refreshPublicSession() {
+  if (!route.path.startsWith('/belajar')) void auth.refreshPortal()
+}
+onBeforeUnmount(() => window.removeEventListener('focus', refreshPublicSession))
+watch(() => route.path, refreshPublicSession)
 </script>
 
 <template>

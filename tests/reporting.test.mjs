@@ -19,8 +19,8 @@ async function setup(t, port, active) {
   return browser.newPage({ baseURL: origin, reducedMotion: 'reduce' })
 }
 
-async function fillWizard(page) {
-  await page.goto('/lapor/tanpa-nama')
+async function fillWizard(page, path = '/lapor/tanpa-nama') {
+  await page.goto(path)
   await page.getByRole('heading', { name: 'Untuk siapa kamu bercerita?' }).waitFor()
   await page.getByRole('button', { name: 'Diri sendiri' }).click()
   await page.getByLabel('Tidak, saat ini aman').check()
@@ -88,4 +88,41 @@ test('Tanda terima hanya tampil setelah respons berhasil dan hilang saat reload'
   assert.equal(submissions, 1)
   await page.reload()
   assert.equal(await page.getByText('synthetic-secret-once').count(), 0)
+})
+
+test('Pelaporan rahasia membutuhkan sesi siswa dan memakai respons POST akun', async t => {
+  const page = await setup(t, 43819, true)
+  const profile = { public_id: '00000000-0000-4000-8000-000000000001', username: 'siswa_uji', display_name: 'Siswa Uji', roles: ['STUDENT'], school: { public_id: '00000000-0000-4000-8000-000000000002', code: 'UJI', name: 'Sekolah Uji' } }
+  let posts = 0
+  let sent
+  await page.route('**/sanctum/csrf-cookie', route => route.fulfill({ status: 204, headers: { 'set-cookie': 'XSRF-TOKEN=synthetic; Path=/; SameSite=Lax' } }))
+  await page.route('**/api/v1/**', route => {
+    const url = new URL(route.request().url())
+    if (url.pathname.endsWith('/me')) return route.fulfill({ json: { data: profile } })
+    if (url.pathname.endsWith('/reports/references')) return route.fulfill({ json: references })
+    if (url.pathname.endsWith('/reports') && route.request().method() === 'POST') {
+      posts++
+      sent = route.request().postDataJSON()
+      assert.equal(route.request().headers()['x-xsrf-token'], 'synthetic')
+      return route.fulfill({ status: 201, json: { data: { report_no: 'RAHASIA-UJI', status: 'SUBMITTED' } } })
+    }
+    return route.fulfill({ status: 404, json: {} })
+  })
+  await fillWizard(page, '/lapor/rahasia')
+  await page.getByRole('button', { name: 'Kirim cerita' }).click()
+  await page.getByText('RAHASIA-UJI').waitFor()
+  assert.equal(posts, 1)
+  assert.deepEqual(Object.keys(sent).sort(), ['category', 'conflict', 'narrative', 'reporter_type', 'urgent'])
+  assert.equal(await page.getByText('Kunci akses rahasia').count(), 0)
+  await page.getByRole('link', { name: 'Lihat Laporan saya' }).waitFor()
+  await page.reload()
+  assert.equal(await page.getByText('RAHASIA-UJI').count(), 0)
+})
+
+test('Tamu diarahkan ke login dengan tujuan pelaporan yang dibatasi', async t => {
+  const page = await setup(t, 43820, true)
+  await page.route('**/api/v1/me', route => route.fulfill({ status: 401, json: { message: 'Unauthenticated.' } }))
+  await page.goto('/lapor/rahasia')
+  await page.waitForURL(url => url.pathname === '/login' && url.searchParams.get('next') === '/lapor/rahasia')
+  assert.equal(new URL(page.url()).searchParams.get('next'), '/lapor/rahasia')
 })

@@ -9,6 +9,7 @@ const api = useApi()
 const auth = useAuth()
 const navigation = useNavigation()
 let session = navigation.sessionKey
+let request = 0
 const uuid = z.string().uuid()
 const schema = z.object({ report_no: z.string().min(1), status: z.string().min(1), timeline: z.array(z.object({ status: z.string(), message: z.string().nullable(), created_at: z.string() })) })
 const report = shallowRef<z.infer<typeof schema>>()
@@ -23,30 +24,33 @@ function status(value: string) {
   return ({ SUBMITTED: 'Diterima', IN_REVIEW: 'Sedang ditinjau', CLOSED: 'Selesai' } as Record<string, string>)[value] ?? 'Status diperbarui'
 }
 async function load() {
+  const current = ++request
   loading.value = true
   error.value = ''
   report.value = undefined
   const id = uuid.safeParse(route.params.id)
-  if (!id.success) { error.value = 'Nomor laporan tidak valid.'; loading.value = false; return }
+  if (!id.success) { error.value = 'Tautan laporan tidak valid.'; loading.value = false; return }
   try {
     const response = await api.ownReport(id.data)
-    if (disposed || session !== navigation.sessionKey) return
+    if (disposed || current !== request || session !== navigation.sessionKey) return
     const parsed = schema.safeParse(response.data)
     if (!parsed.success) throw new Error('Status tidak lengkap')
     report.value = parsed.data
   } catch (cause) {
-    if (disposed || session !== navigation.sessionKey) return
+    if (disposed || current !== request || session !== navigation.sessionKey) return
     if ((cause as { status?: number }).status === 401) auth.clear()
     else error.value = cause instanceof Error && cause.message === 'Status tidak lengkap'
       ? 'Status belum dapat dibaca. Coba lagi.' : parseApiError(cause).message
-  } finally { loading.value = false }
+  } finally { if (current === request) loading.value = false }
 }
 onMounted(() => void load())
 watch(() => navigation.sessionKey, key => {
+  request++
+  session = key
   report.value = undefined
-  if (key) { session = key; void load() }
+  if (key) void load()
 })
-onBeforeUnmount(() => { disposed = true; report.value = undefined })
+onBeforeUnmount(() => { disposed = true; request++; report.value = undefined })
 </script>
 
 <template>
@@ -57,6 +61,7 @@ onBeforeUnmount(() => { disposed = true; report.value = undefined })
     <AppErrorState v-else-if="error" :description="error" @retry="load" />
     <template v-else-if="report">
       <div class="report-summary"><strong>Laporan {{ report.report_no }}</strong><span>{{ status(report.status) }}</span></div>
+      <AppAlert>Jika kamu sedang dalam bahaya, segera temui orang dewasa yang kamu percaya. Jangan menunggu laporan diproses.</AppAlert>
       <h2>Perkembangan</h2>
       <AppEmptyState v-if="!report.timeline.length" title="Belum ada perkembangan" description="Periksa kembali nanti." />
       <ol v-else class="timeline"><li v-for="(event, index) in report.timeline" :key="index"><strong>{{ status(event.status) }}</strong><time :datetime="event.created_at">{{ date(event.created_at) }}</time><p v-if="event.message">{{ event.message }}</p></li></ol>

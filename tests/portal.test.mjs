@@ -208,8 +208,8 @@ test('Portal NARA dengan API sintetis', async t => {
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', m => {
-    if (m.type() === 'warning' && /hydration/i.test(m.text())) errors.push(m.text())
-    if (m.type() === 'error' && !m.location().url.startsWith(baseURL + '/api/v1/')) errors.push(m.text())
+    if (m.type() === 'warning' && /hydration/i.test(m.text())) errors.push(new URL(page.url()).pathname + ': ' + m.text())
+    if (m.type() === 'error' && !m.location().url.startsWith(baseURL + '/api/v1/')) errors.push(new URL(page.url()).pathname + ': ' + m.text())
   })
   let session = false
   const calls = []
@@ -232,11 +232,14 @@ test('Portal NARA dengan API sintetis', async t => {
   })
   for (const width of [360, 390, 414, 768, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
-    for (const path of ['/', '/lapor', '/tanpa-nama', '/cek-laporan', '/login', '/aktivasi', '/bercerita', '/belajar', '/konsultasi']) {
+    for (const path of ['/', '/lapor', '/tanpa-nama', '/cek-laporan', '/login', '/aktivasi', '/bercerita', '/belajar']) {
       if (path !== '/' && ![360, 768, 1440].includes(width)) continue
       await page.goto(path)
       if (path === '/lapor') await page.getByRole('heading', { name: 'Berani bercerita' }).waitFor()
-      else await page.getByText('Terhubung ke server').waitFor({ state: 'attached' })
+      else if (path === '/cek-laporan') await page.getByRole('heading', { name: 'Lacak ceritamu' }).waitFor()
+      else await page.getByText('Terhubung ke server').waitFor({ state: 'attached' }).catch(() => {
+        throw new Error('Indikator koneksi tidak muncul pada ' + path + ' lebar ' + width)
+      })
       await page.evaluate(() => document.fonts.ready)
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path + ' ' + width)
       if (path === '/') {
@@ -278,8 +281,13 @@ test('Portal NARA dengan API sintetis', async t => {
           await card.click()
           const storyDialog = page.locator('dialog.story-modal[open]')
           if (await storyDialog.count()) {
-            assert.equal(await storyDialog.getByText('Bagaimana kamu ingin bercerita?').isVisible(), true)
-            assert.equal(await storyDialog.locator('.story-shortcuts > div').count(), 3)
+            const cardText = await card.textContent()
+            const learning = cardText.includes('Ruang Belajar')
+            const story = cardText.includes('Bercerita')
+            const question = learning ? 'Apa yang ingin kamu pelajari?'
+              : story ? 'Bagaimana kamu ingin bercerita?' : 'Apa yang ingin kamu lakukan?'
+            assert.equal(await storyDialog.getByText(question).isVisible(), true)
+            assert.equal(await storyDialog.locator('.story-shortcuts > div').count(), learning ? 4 : 3)
             assert.ok(await storyDialog.evaluate(el => {
               const bounds = el.getBoundingClientRect()
               return bounds.left >= 0 && bounds.right <= innerWidth && bounds.top >= 0 && bounds.bottom <= innerHeight
@@ -291,10 +299,10 @@ test('Portal NARA dengan API sintetis', async t => {
               await scroll.evaluate(el => { el.scrollTop = 120 })
               assert.ok(await scroll.evaluate(el => el.scrollTop > 0))
               assert.equal(await storyDialog.evaluate(el => getComputedStyle(el).overflow), 'hidden')
-              await page.screenshot({ path: 'screenshots/landing-bercerita-modal-scroll-390.png' })
+              if (story) await page.screenshot({ path: 'screenshots/landing-bercerita-modal-scroll-390.png' })
               await page.setViewportSize({ width, height: 900 })
             }
-            if (width === 390 || width === 1440) await page.screenshot({ path: 'screenshots/landing-bercerita-modal-' + width + '.png' })
+            if (story && (width === 390 || width === 1440)) await page.screenshot({ path: 'screenshots/landing-bercerita-modal-' + width + '.png' })
           }
           await page.getByRole('button', { name: 'Tutup' }).click()
         }

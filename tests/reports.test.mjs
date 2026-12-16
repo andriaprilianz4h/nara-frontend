@@ -32,10 +32,12 @@ test('Laporan saya hanya menampilkan riwayat akun dan status publik', async t =>
     await page.setViewportSize({ width, height: 850 })
     await page.goto('/laporan-saya')
     await page.getByText('Laporan TEST-19').waitFor()
+    assert.equal(await page.getByRole('link', { name: /Buat laporan baru/ }).getAttribute('href'), '/lapor/rahasia')
+    assert.equal(await page.getByRole('link', { name: 'Lacak ceritamu' }).getAttribute('href'), '/cek-laporan')
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     assert.doesNotMatch(await page.getByRole('main').innerText(), /RAHASIA/)
   }
-  await page.getByRole('main').getByRole('link', { name: /Laporan TEST-19/ }).click()
+  await page.getByRole('main').getByRole('link', { name: /Lihat perkembangan/ }).click()
   await page.getByText('Kami menerima laporanmu.').waitFor()
   assert.doesNotMatch(await page.getByRole('main').innerText(), /RAHASIA/)
   user = 'student-b'
@@ -46,6 +48,8 @@ test('Laporan saya hanya menampilkan riwayat akun dan status publik', async t =>
   state = 'empty'
   await page.goto('/laporan-saya')
   await page.getByText('Belum ada laporan').waitFor()
+  assert.equal(await page.getByText('Halaman 1').count(), 0)
+  assert.equal(await page.getByRole('link', { name: 'Buat laporan pertamamu' }).getAttribute('href'), '/lapor/rahasia')
   state = 'forbidden'
   await page.reload()
   await page.getByText(/belum memiliki akses/).waitFor()

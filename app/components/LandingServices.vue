@@ -8,13 +8,13 @@ const cards = [
   },
   {
     title: 'Konsultasi BK', detail: 'Cari waktu untuk bicara dengan guru BK.', tone: 'lavender',
-    pose: 2, to: '/konsultasi', heading: 'Bicara dengan guru BK',
-    message: 'Temui guru BK di sekolah dan tanyakan kapan kalian bisa bicara berdua. Kamu boleh mengajak orang yang kamu percaya. Jadwal online belum tersedia.'
+    pose: 2, to: '/konsultasi', heading: 'Kamu tidak harus sendiri.',
+    message: 'Kamu boleh meminta waktu untuk berbicara dengan guru BK. Pilih cara yang paling cocok untukmu.'
   },
   {
     title: 'Ruang Belajar', detail: 'Pelajari cara membantu teman.', tone: 'sky',
-    pose: 3, to: '/belajar', heading: 'Saat temanmu bercerita',
-    message: 'Dengarkan tanpa menyalahkan. Tanyakan, “Kamu mau aku temani cari bantuan?” Hindari meneruskan cerita atau tangkapan layar ke grup kelas.'
+    pose: 3, to: '/belajar', heading: 'Belajar untuk saling menjaga.',
+    message: 'Yuk, kenali perundungan, pahami perasaanmu, dan belajar menciptakan sekolah yang lebih aman bersama Naru.'
   }
 ] as const
 </script>
