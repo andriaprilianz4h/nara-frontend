@@ -1,5 +1,17 @@
 # Progres Frontend NARA
 
+## Integrasi routing development · 16 Desember 2026
+
+- Backend sekarang memiliki router berbasis database yang diuji memakai fixture sintetis rollback. Flag frontend `NUXT_PUBLIC_REPORTING_ACTIVE` tetap false untuk sekolah pilot. UAT manual halaman `/lapor/tanpa-nama` menunggu tenant terisolasi dan konfigurasi routing yang disahkan.
+- Tanda terima dari respons 201 telah diuji di browser dengan data sintetis pada tes sebelumnya. Pengiriman ke database sekolah pilot tetap tertutup.
+- Typecheck dan build frontend lulus ulang setelah implementasi router backend. Pengujian tombol terhadap endpoint dengan fixture rollback sudah tercakup pada tes backend; UAT browser pada tenant khusus belum dijalankan.
+
+## Pemeriksaan kesiapan pengiriman anonim · 16 Desember 2026
+
+- `NUXT_PUBLIC_REPORTING_ACTIVE` pada development dan `.env.example` bernilai false. Tombol Kirim cerita mengikuti flag ini dan guard submit tetap ada. Respons 503 tampil sebagai penolakan yang jelas, sedangkan tanda terima hanya berasal dari respons 201.
+- Backend memiliki 0 aturan routing aktif dan 0 tim independen aktif. Status integrasi pengiriman nyata **BLOCKED**. `pnpm exec nuxt typecheck` dan `pnpm build` lulus. Jalur receipt sukses hanya diuji dengan respons sintetis, belum dengan routing sekolah yang disahkan.
+- Berikutnya backend menyelesaikan routing dan konfigurasi sekolah, lalu uji pengiriman anonim end-to-end sebelum mengaktifkan flag.
+
 ## Umpan balik pengiriman anonim · 16 Desember 2026
 
 - Pada langkah tinjau, HTTP 503 sekarang menampilkan pesan bahwa pengiriman belum tersedia dan cerita belum tersimpan. Fokus berpindah ke pesan agar hasil klik terlihat. Navigasi kembali tetap tersedia setelah penolakan yang pasti.
